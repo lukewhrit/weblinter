@@ -1,0 +1,53 @@
+name: Rule proposal
+description: Propose a new rule, or a change to an existing one.
+labels: [rule-proposal]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Proposed rule ID
+      placeholder: seo/my-rule
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [performance, accessibility, seo, best-practices, quality]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it flag, and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Markup that should be reported, and markup that should not.
+      render: html
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Page (each HTML file on its own)
+        - Site (across pages, or shared files like CSS or robots.txt)
+  - type: input
+    id: lighthouse
+    attributes:
+      label: Equivalent Lighthouse or axe audit
+      description: If there is one.
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limitations
+      description: Can this be checked reliably from build output alone? Where could it produce false positives?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this rule

@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work as expected (a crash, a false positive, a missed problem).
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output you got.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest HTML/CSS (and weblinter.json) that shows the problem.
+      render: html
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The rule involved, if any (e.g. accessibility/image-alt).
+  - type: input
+    id: version
+    attributes:
+      label: weblinter version and OS
+      placeholder: "v0.1.0 on macOS 15 (or the commit if built from source)"
+    validations:
+      required: true

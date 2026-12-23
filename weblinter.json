@@ -1,0 +1,4 @@
+{
+  "root": "testdata/fixture-site",
+  "extends": "recommended"
+}
