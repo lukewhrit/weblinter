@@ -137,6 +137,19 @@ func (e *env) OptionBool(key string, def bool) (bool, error) {
 	return b, nil
 }
 
+// OptionString returns a string option, or def if unset.
+func (e *env) OptionString(key, def string) (string, error) {
+	v, ok := e.Option(key)
+	if !ok {
+		return def, nil
+	}
+	s, ok := v.(string)
+	if !ok {
+		return def, fmt.Errorf("option %s must be a string, got %v", key, v)
+	}
+	return s, nil
+}
+
 // OptionStrings returns a list-of-strings option, or nil if unset.
 func (e *env) OptionStrings(key string) ([]string, error) {
 	v, ok := e.Option(key)

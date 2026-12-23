@@ -1,7 +1,5 @@
 # accessibility/image-alt
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
 Images must have alternative text.
 
 - **Category:** accessibility
@@ -11,8 +9,21 @@ Images must have alternative text.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/accessibility/image_alt.go. -->
+Screen readers announce an image by reading its alternative text. Without
+it, they read the file name ("IMG underscore 4032 dot jpeg") or nothing at
+all, and the information in the image is lost.
+
+This rule reports:
+
+- `<img>` elements without an `alt` attribute. `alt=""` is valid and marks an
+  image as decorative, so screen readers skip it. `role="presentation"` and
+  `role="none"` do the same.
+- Image buttons (`<input type="image">`) and image map areas (`<area href>`)
+  without non-empty alternative text. They are controls, so they need a name.
+
+A non-empty `aria-label`, `aria-labelledby` pointing at text, or `title` also
+counts as alternative text. Images hidden with `aria-hidden="true"` or the
+`hidden` attribute are skipped.
 
 ## Options
 
@@ -31,15 +42,19 @@ This rule has no options.
 Incorrect:
 
 ```html
-<!-- TODO -->
+<img src="chart.png">
+<input type="image" src="search.png">
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<img src="chart.png" alt="Sales doubled between March and June">
+<img src="divider.svg" alt="">
+<input type="image" src="search.png" alt="Search">
 ```
 
 ## When not to use it
 
-<!-- TODO -->
+There is no good reason to turn this rule off. Mark decorative images with
+`alt=""` instead.

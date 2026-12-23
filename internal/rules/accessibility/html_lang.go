@@ -2,7 +2,11 @@ package accessibility
 
 import (
 	"context"
+	"fmt"
 
+	"golang.org/x/text/language"
+
+	"github.com/lukewhrit/weblinter/internal/dom"
 	"github.com/lukewhrit/weblinter/internal/lint"
 )
 
@@ -10,13 +14,8 @@ func init() { lint.Register(htmlLang{}) }
 
 // htmlLang implements accessibility/html-lang: The <html> element must have a valid lang attribute.
 //
-// What to check: Flag a missing or empty lang attribute on <html>, and values
-// that are not well-formed BCP 47 language tags
-// (golang.org/x/text/language.Parse can validate them).
-//
-// TODO: implement Check, fill in the test cases and
-// docs/rules/accessibility/html-lang.md, then set Implemented to true.
-// performance/page_weight.go is a complete example.
+// Flags a missing or empty lang attribute on <html>, and values that are not
+// valid BCP 47 language tags.
 type htmlLang struct{}
 
 func (htmlLang) Meta() lint.Meta {
@@ -27,13 +26,28 @@ func (htmlLang) Meta() lint.Meta {
 		DocsURL:         lint.DocsURL("accessibility/html-lang"),
 		DefaultSeverity: lint.SeverityError,
 		Requires:        lint.RequiresStatic,
-		Implemented:     false,
+		Implemented:     true,
 	}
 }
 
-func (htmlLang) Check(_ context.Context, _ *lint.PageContext) error {
-	// rc.Page.Doc is the parsed HTML (golang.org/x/net/html) and
-	// rc.Page.Assets its resolved stylesheets, scripts and images. Report with
-	// rc.Report(lint.Diagnostic{Message: "...", Location: "..."}).
-	return lint.ErrNotImplemented
+func (htmlLang) Check(_ context.Context, rc *lint.PageContext) error {
+	root := dom.First(rc.Page.Doc, "html")
+	if root == nil {
+		return nil // the parser always creates one
+	}
+	lang := dom.AttrVal(root, "lang")
+	switch {
+	case !dom.Has(root, "lang"):
+		rc.Report(lint.Diagnostic{Message: `<html> has no lang attribute, e.g. lang="en"`})
+	case lang == "":
+		rc.Report(lint.Diagnostic{Message: "<html> has an empty lang attribute"})
+	default:
+		if _, err := language.Parse(lang); err != nil {
+			rc.Report(lint.Diagnostic{
+				Message:  fmt.Sprintf("<html lang=%q> is not a valid BCP 47 language tag", lang),
+				Location: lang,
+			})
+		}
+	}
+	return nil
 }

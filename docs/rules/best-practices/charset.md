@@ -1,7 +1,5 @@
 # best-practices/charset
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
 Pages must declare their character encoding early.
 
 - **Category:** best-practices
@@ -11,8 +9,21 @@ Pages must declare their character encoding early.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/bestpractices/charset.go. -->
+If a browser doesn't know a page's encoding, it guesses, and non-ASCII text
+may come out garbled ("cafÃ©"). Browsers look for the declaration only in the
+first 1024 bytes of the file. A declaration found later can make the browser
+re-parse the whole page.
+
+This rule reports pages that:
+
+- have no `<meta charset>` (or `<meta http-equiv="Content-Type">` with a
+  charset),
+- declare it outside `<head>`,
+- declare it after the first 1024 bytes,
+- declare an encoding other than UTF-8, which the HTML standard requires.
+
+A UTF-8 byte order mark at the start of the file also declares the encoding,
+and such pages pass.
 
 ## Options
 
@@ -31,15 +42,27 @@ This rule has no options.
 Incorrect:
 
 ```html
-<!-- TODO -->
+<head>
+  <title>Café</title>
+  <!-- ...1 KB of inline styles... -->
+  <meta charset="utf-8">
+</head>
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<head>
+  <meta charset="utf-8">
+  <title>Café</title>
+</head>
 ```
+
+## Known limitations
+
+A charset in the server's `Content-Type` header also works in browsers, but
+weblinter can't see server headers. Declare it in the HTML as well.
 
 ## When not to use it
 
-<!-- TODO -->
+There is no good reason to turn this rule off.

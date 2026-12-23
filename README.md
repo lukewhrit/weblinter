@@ -116,7 +116,7 @@ Content rendered only by client-side JavaScript is not seen. Checks that need a 
 
 <!-- rules:start -->
 
-1 of 37 rules implemented. Rules marked 🚧 are planned and ready for contributors.
+16 of 37 rules implemented. Rules marked 🚧 are planned and ready for contributors.
 
 ### performance
 
@@ -124,7 +124,7 @@ Content rendered only by client-side JavaScript is not seen. Checks that need a 
 | --- | --- | --- | --- |
 | [`performance/dom-size`](docs/rules/performance/dom-size.md) | Pages should not have an excessive DOM size | `warn` | 🚧 |
 | [`performance/font-display`](docs/rules/performance/font-display.md) | Web fonts should set font-display | `warn` | 🚧 |
-| [`performance/image-dimensions`](docs/rules/performance/image-dimensions.md) | Images should have explicit width and height | `warn` | 🚧 |
+| [`performance/image-dimensions`](docs/rules/performance/image-dimensions.md) | Images should have explicit width and height | `warn` | ✅ |
 | [`performance/modern-image-formats`](docs/rules/performance/modern-image-formats.md) | Large images should use WebP or AVIF | `warn` | 🚧 |
 | [`performance/page-weight`](docs/rules/performance/page-weight.md) | Page and its assets should stay under a byte budget | `warn` | ✅ |
 | [`performance/render-blocking-resources`](docs/rules/performance/render-blocking-resources.md) | Scripts and stylesheets in &lt;head&gt; should not block first paint | `warn` | 🚧 |
@@ -138,13 +138,13 @@ Content rendered only by client-side JavaScript is not seen. Checks that need a 
 | --- | --- | --- | --- |
 | [`accessibility/aria-valid-attr`](docs/rules/accessibility/aria-valid-attr.md) | ARIA attributes must be valid | `error` | 🚧 |
 | [`accessibility/aria-valid-role`](docs/rules/accessibility/aria-valid-role.md) | ARIA roles must be valid | `error` | 🚧 |
-| [`accessibility/button-name`](docs/rules/accessibility/button-name.md) | Buttons must have an accessible name | `error` | 🚧 |
-| [`accessibility/duplicate-id`](docs/rules/accessibility/duplicate-id.md) | id attributes must be unique on a page | `error` | 🚧 |
-| [`accessibility/form-label`](docs/rules/accessibility/form-label.md) | Form controls must have labels | `error` | 🚧 |
+| [`accessibility/button-name`](docs/rules/accessibility/button-name.md) | Buttons must have an accessible name | `error` | ✅ |
+| [`accessibility/duplicate-id`](docs/rules/accessibility/duplicate-id.md) | id attributes must be unique on a page | `error` | ✅ |
+| [`accessibility/form-label`](docs/rules/accessibility/form-label.md) | Form controls must have labels | `error` | ✅ |
 | [`accessibility/heading-order`](docs/rules/accessibility/heading-order.md) | Heading levels should only increase by one | `warn` | 🚧 |
-| [`accessibility/html-lang`](docs/rules/accessibility/html-lang.md) | The &lt;html&gt; element must have a valid lang attribute | `error` | 🚧 |
-| [`accessibility/image-alt`](docs/rules/accessibility/image-alt.md) | Images must have alternative text | `error` | 🚧 |
-| [`accessibility/link-name`](docs/rules/accessibility/link-name.md) | Links must have an accessible name | `error` | 🚧 |
+| [`accessibility/html-lang`](docs/rules/accessibility/html-lang.md) | The &lt;html&gt; element must have a valid lang attribute | `error` | ✅ |
+| [`accessibility/image-alt`](docs/rules/accessibility/image-alt.md) | Images must have alternative text | `error` | ✅ |
+| [`accessibility/link-name`](docs/rules/accessibility/link-name.md) | Links must have an accessible name | `error` | ✅ |
 | [`accessibility/list-structure`](docs/rules/accessibility/list-structure.md) | Lists must be structured correctly | `error` | 🚧 |
 | [`accessibility/meta-viewport`](docs/rules/accessibility/meta-viewport.md) | The viewport must not disable zooming | `error` | 🚧 |
 
@@ -152,14 +152,14 @@ Content rendered only by client-side JavaScript is not seen. Checks that need a 
 
 | Rule | Description | Recommended | Status |
 | --- | --- | --- | --- |
-| [`seo/broken-internal-links`](docs/rules/seo/broken-internal-links.md) | Internal links must point to existing pages | `error` | 🚧 |
-| [`seo/canonical`](docs/rules/seo/canonical.md) | Canonical links should be valid | `warn` | 🚧 |
+| [`seo/broken-internal-links`](docs/rules/seo/broken-internal-links.md) | Internal links must point to existing pages | `error` | ✅ |
+| [`seo/canonical`](docs/rules/seo/canonical.md) | Canonical links should be valid | `warn` | ✅ |
 | [`seo/crawlable-links`](docs/rules/seo/crawlable-links.md) | Links should be crawlable | `warn` | 🚧 |
-| [`seo/document-title`](docs/rules/seo/document-title.md) | Pages must have a non-empty &lt;title&gt; | `error` | 🚧 |
-| [`seo/duplicate-titles`](docs/rules/seo/duplicate-titles.md) | Pages should have unique titles | `warn` | 🚧 |
+| [`seo/document-title`](docs/rules/seo/document-title.md) | Pages must have a non-empty &lt;title&gt; | `error` | ✅ |
+| [`seo/duplicate-titles`](docs/rules/seo/duplicate-titles.md) | Pages should have unique titles | `warn` | ✅ |
 | [`seo/hreflang`](docs/rules/seo/hreflang.md) | hreflang links should be valid | `warn` | 🚧 |
 | [`seo/link-text`](docs/rules/seo/link-text.md) | Links should have descriptive text | `warn` | 🚧 |
-| [`seo/meta-description`](docs/rules/seo/meta-description.md) | Pages should have a meta description | `warn` | 🚧 |
+| [`seo/meta-description`](docs/rules/seo/meta-description.md) | Pages should have a meta description | `warn` | ✅ |
 | [`seo/meta-robots-noindex`](docs/rules/seo/meta-robots-noindex.md) | Pages should not block indexing by accident | `warn` | 🚧 |
 | [`seo/robots-txt`](docs/rules/seo/robots-txt.md) | robots.txt should be valid | `warn` | 🚧 |
 
@@ -167,10 +167,10 @@ Content rendered only by client-side JavaScript is not seen. Checks that need a 
 
 | Rule | Description | Recommended | Status |
 | --- | --- | --- | --- |
-| [`best-practices/charset`](docs/rules/best-practices/charset.md) | Pages must declare their character encoding early | `error` | 🚧 |
-| [`best-practices/doctype`](docs/rules/best-practices/doctype.md) | Pages must start with &lt;!DOCTYPE html&gt; | `error` | 🚧 |
+| [`best-practices/charset`](docs/rules/best-practices/charset.md) | Pages must declare their character encoding early | `error` | ✅ |
+| [`best-practices/doctype`](docs/rules/best-practices/doctype.md) | Pages must start with &lt;!DOCTYPE html&gt; | `error` | ✅ |
 | [`best-practices/headers-config`](docs/rules/best-practices/headers-config.md) | Hosting config should set security and caching headers | `warn` | 🚧 |
-| [`best-practices/mixed-content`](docs/rules/best-practices/mixed-content.md) | Pages should not load resources over plain HTTP | `error` | 🚧 |
+| [`best-practices/mixed-content`](docs/rules/best-practices/mixed-content.md) | Pages should not load resources over plain HTTP | `error` | ✅ |
 | [`best-practices/vulnerable-libraries`](docs/rules/best-practices/vulnerable-libraries.md) | Bundled JavaScript libraries should not have known vulnerabilities | `warn` | 🚧 |
 
 ### quality

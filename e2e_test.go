@@ -31,9 +31,16 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// run executes weblinter in a temp dir containing the given weblinter.json
-// (none if config is empty) and returns stdout and the exit code.
+// run executes weblinter on the clean fixture site; see runOn.
 func run(t *testing.T, config string, args ...string) (string, int) {
+	t.Helper()
+	return runOn(t, "testdata/fixture-site", config, args...)
+}
+
+// runOn executes weblinter on the given site directory, from a temp dir
+// containing the given weblinter.json (none if config is empty), and returns
+// stdout and the exit code.
+func runOn(t *testing.T, site, config string, args ...string) (string, int) {
 	t.Helper()
 	dir := t.TempDir()
 	if config != "" {
@@ -41,7 +48,7 @@ func run(t *testing.T, config string, args ...string) (string, int) {
 			t.Fatal(err)
 		}
 	}
-	fixture, err := filepath.Abs("testdata/fixture-site")
+	fixture, err := filepath.Abs(site)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +81,7 @@ func TestExitCodes(t *testing.T) {
 		{"error fails the run", `{"rules": {"performance/page-weight": ["error", {"maxBytes": 10}]}}`, nil, 1},
 		{"warning passes by default", `{"rules": {"performance/page-weight": ["warn", {"maxBytes": 10}]}}`, nil, 0},
 		{"max-warnings 0 fails on warnings", `{"rules": {"performance/page-weight": ["warn", {"maxBytes": 10}]}}`, []string{"--max-warnings", "0"}, 1},
-		{"unimplemented rule is skipped", `{"rules": {"seo/document-title": "error"}}`, nil, 0},
+		{"unimplemented rule is skipped", `{"rules": {"seo/robots-txt": "error"}}`, nil, 0},
 		{"unknown rule is a usage error", `{"rules": {"seo/nope": "warn"}}`, nil, 2},
 		{"invalid severity is a usage error", `{"rules": {"performance/page-weight": "loud"}}`, nil, 2},
 		{"unknown format is a usage error", `{"extends": "recommended"}`, []string{"--format", "xml"}, 2},
@@ -90,7 +97,7 @@ func TestExitCodes(t *testing.T) {
 }
 
 func TestJSONOutput(t *testing.T) {
-	out, code := run(t, `{"rules": {"performance/page-weight": ["error", {"maxBytes": 10}], "seo/canonical": "warn"}}`,
+	out, code := run(t, `{"rules": {"performance/page-weight": ["error", {"maxBytes": 10}], "seo/robots-txt": "warn"}}`,
 		"--format", "json")
 	if code != 1 {
 		t.Fatalf("exit code %d, want 1", code)
@@ -113,8 +120,41 @@ func TestJSONOutput(t *testing.T) {
 	if res.Diagnostics[0].File != "blog/index.html" || res.Diagnostics[1].File != "index.html" {
 		t.Errorf("diagnostics not sorted by file: %+v", res.Diagnostics)
 	}
-	if len(res.NotImplemented) != 1 || res.NotImplemented[0] != "seo/canonical" {
+	if len(res.NotImplemented) != 1 || res.NotImplemented[0] != "seo/robots-txt" {
 		t.Errorf("notImplemented = %v", res.NotImplemented)
+	}
+}
+
+// TestBrokenSite checks that each implemented rule catches its problem in a
+// real build: testdata/broken-site has one of each.
+func TestBrokenSite(t *testing.T) {
+	out, code := runOn(t, "testdata/broken-site", `{"extends": "recommended"}`, "--format", "json")
+	if code != 1 {
+		t.Fatalf("exit code %d, want 1\n%s", code, out)
+	}
+	var res struct {
+		Diagnostics []struct {
+			RuleID string `json:"ruleId"`
+		} `json:"diagnostics"`
+	}
+	if err := json.Unmarshal([]byte(out), &res); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	fired := map[string]bool{}
+	for _, d := range res.Diagnostics {
+		fired[d.RuleID] = true
+	}
+	for _, id := range []string{
+		"accessibility/button-name", "accessibility/duplicate-id", "accessibility/form-label",
+		"accessibility/html-lang", "accessibility/image-alt", "accessibility/link-name",
+		"best-practices/charset", "best-practices/doctype", "best-practices/mixed-content",
+		"performance/image-dimensions",
+		"seo/broken-internal-links", "seo/canonical", "seo/document-title", "seo/duplicate-titles",
+		"seo/meta-description",
+	} {
+		if !fired[id] {
+			t.Errorf("%s did not report anything on the broken site", id)
+		}
 	}
 }
 

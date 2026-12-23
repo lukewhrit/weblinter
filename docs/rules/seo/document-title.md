@@ -1,8 +1,6 @@
 # seo/document-title
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
-Pages must have a non-empty <title>.
+Pages must have a non-empty `<title>`.
 
 - **Category:** seo
 - **Recommended:** `error`
@@ -11,8 +9,13 @@ Pages must have a non-empty <title>.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/seo/document_title.go. -->
+The title is the headline of your page in search results, the label of the
+browser tab, and the first thing a screen reader announces. This rule reports
+pages with no `<title>`, an empty one, or more than one (browsers and search
+engines use only the first).
+
+`<title>` elements inside inline SVG are image titles, not page titles, and
+are ignored.
 
 ## Options
 
@@ -31,15 +34,19 @@ This rule has no options.
 Incorrect:
 
 ```html
-<!-- TODO -->
+<head>
+  <title></title>
+</head>
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<head>
+  <title>Pricing | Example</title>
+</head>
 ```
 
 ## When not to use it
 
-<!-- TODO -->
+There is no good reason to turn this rule off.

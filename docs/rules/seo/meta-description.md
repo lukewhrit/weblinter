@@ -1,7 +1,5 @@
 # seo/meta-description
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
 Pages should have a meta description.
 
 - **Category:** seo
@@ -11,8 +9,13 @@ Pages should have a meta description.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/seo/meta_description.go. -->
+Search engines often show the meta description under the title in search
+results. Without one, they pick a snippet from the page that may not
+represent it well. This rule reports pages with no
+`<meta name="description">`, or one with empty content.
+
+The Open Graph `og:description` is a separate tag for social previews and
+does not count. Redirect pages (`<meta http-equiv="refresh">`) are skipped.
 
 ## Options
 
@@ -31,15 +34,21 @@ This rule has no options.
 Incorrect:
 
 ```html
-<!-- TODO -->
+<head>
+  <title>Pricing | Example</title>
+</head>
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<head>
+  <title>Pricing | Example</title>
+  <meta name="description" content="Plans for teams of every size, with a free tier for open source.">
+</head>
 ```
 
 ## When not to use it
 
-<!-- TODO -->
+If your site isn't meant to be found through search engines (an internal
+tool, for example), turn it off.

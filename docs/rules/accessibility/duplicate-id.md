@@ -1,7 +1,5 @@
 # accessibility/duplicate-id
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
 id attributes must be unique on a page.
 
 - **Category:** accessibility
@@ -11,8 +9,18 @@ id attributes must be unique on a page.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/accessibility/duplicate_id.go. -->
+An `id` must identify exactly one element. When two elements share one,
+everything that refers to it by id breaks quietly: `<label for>`,
+`aria-labelledby`, `aria-describedby`, in-page links (`#id`), and scripts
+calling `getElementById`. Each of them picks only the first element.
+
+This rule reports each duplicated `id` once per page, with the number of
+elements that use it. The message says when a label or ARIA attribute refers
+to that id, since those references are now ambiguous. Duplicates often come
+from a component rendered twice, such as a search form in both the header
+and the footer.
+
+Elements inside `<template>` are not part of the page and are ignored.
 
 ## Options
 
@@ -31,15 +39,18 @@ This rule has no options.
 Incorrect:
 
 ```html
-<!-- TODO -->
+<label for="q">Search</label><input id="q">
+<!-- later, in the footer -->
+<label for="q">Search</label><input id="q">
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<label for="header-q">Search</label><input id="header-q">
+<label for="footer-q">Search</label><input id="footer-q">
 ```
 
 ## When not to use it
 
-<!-- TODO -->
+There is no good reason to turn this rule off.

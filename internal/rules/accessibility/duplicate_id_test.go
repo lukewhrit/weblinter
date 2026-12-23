@@ -1,32 +1,26 @@
 package accessibility
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/lukewhrit/weblinter/internal/lint/linttest"
 )
 
 func TestDuplicateID(t *testing.T) {
-	t.Skip("accessibility/duplicate-id is not implemented yet; remove this line when it is")
+	runCases(t, duplicateID{}, []string{
+		`<div id="a"></div><div id="b"></div>`,
+		`<div id="a"></div><template><div id="a"></div></template>`,
+		`<div id=""></div><div id=""></div>`,
+	}, []diagCase{
+		{`<div id="a"></div><p id="a"></p>`, 1},
+		{`<div id="a"></div><p id="a"></p><span id="a"></span>`, 1},
+		{`<div id="a"></div><p id="a"></p><i id="b"></i><b id="b"></b>`, 2},
+	})
 
-	valid := []string{
-		// HTML that must produce no diagnostics.
-	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
-	}
-
-	for _, html := range valid {
-		if got := linttest.Run(t, duplicateID{}, linttest.Page(html), nil); len(got) != 0 {
-			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
-		}
-	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, duplicateID{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
-		}
+	got := linttest.Run(t, duplicateID{}, linttest.Page(
+		`<label for="e">Email</label><input id="e"><span id="e"></span>`), nil)
+	if len(got) != 1 || !strings.Contains(got[0].Message, "2 elements") || !strings.Contains(got[0].Message, "label for") {
+		t.Errorf("unexpected diagnostics %+v", got)
 	}
 }

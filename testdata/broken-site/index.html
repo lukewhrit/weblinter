@@ -1,0 +1,16 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <title>Broken site</title>
+  <link rel="canonical" href="/">
+  <script src="http://cdn.example.com/lib.js"></script>
+</head>
+<body>
+  <!-- Every problem here is deliberate: e2e_test.go expects each rule to fire. -->
+  <img src="hero.png">
+  <a href="/missing-page"></a>
+  <button></button>
+  <input type="email" placeholder="Email">
+  <div id="dup"></div><div id="dup"></div>
+</body>
+</html>
