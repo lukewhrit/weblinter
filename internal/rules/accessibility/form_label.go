@@ -32,7 +32,7 @@ func (formLabel) Meta() lint.Meta {
 	}
 }
 
-// unlabeledInputTypes are input types that are not labelled by a <label>:
+// unlabeledInputTypes are input types that are not labeled by a <label>:
 // they have a value or alt text instead, or are not shown.
 var unlabeledInputTypes = map[string]bool{"hidden": true, "submit": true, "reset": true, "button": true, "image": true}
 

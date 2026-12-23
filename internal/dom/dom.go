@@ -245,12 +245,12 @@ func Describe(n *html.Node) string {
 	return b.String()
 }
 
-func shorten(s string, max int) string {
+func shorten(s string, limit int) string {
 	r := []rune(s)
-	if len(r) <= max {
+	if len(r) <= limit {
 		return s
 	}
-	return string(r[:max-1]) + "…"
+	return string(r[:limit-1]) + "…"
 }
 
 // Title returns the trimmed text of the document's first <title> element and
