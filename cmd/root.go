@@ -19,6 +19,7 @@ import (
 	"github.com/lukewhrit/weblinter/internal/report"
 	_ "github.com/lukewhrit/weblinter/internal/rules" // registers built-in rules
 	"github.com/lukewhrit/weblinter/internal/site"
+	"github.com/lukewhrit/weblinter/internal/ui"
 )
 
 // Exit codes.
@@ -62,7 +63,7 @@ Exit codes: 0 no problems, 1 errors (or too many warnings), 2 usage or config er
 }
 
 func runLint(cmd *cobra.Command, root string) error {
-	formatter, err := report.New(viper.GetString("format"))
+	formatter, err := report.New(viper.GetString("format"), report.Options{Plain: viper.GetBool("plain")})
 	if err != nil {
 		return err
 	}
@@ -131,9 +132,12 @@ func Execute() {
 
 // init function is called before main and is used to initialize the command-line interface.
 func init() {
+	ui.ConfigureLogger(ui.NewTheme(false))
+
 	pf := rootCmd.PersistentFlags()
 	pf.StringP("config", "c", "", "path to config file (default: ./weblinter.json)")
 	pf.BoolP("verbose", "v", false, "verbose (debug) logging")
+	pf.Bool("plain", false, "plain output: no colors or symbols (colors are also off when not writing to a terminal, or when NO_COLOR is set)")
 
 	f := rootCmd.Flags()
 	f.StringP("format", "f", "stylish", "output format: "+strings.Join(report.Names, ", "))
@@ -143,6 +147,9 @@ func init() {
 
 // initializeConfig reads in config file.
 func initializeConfig(cmd *cobra.Command) error {
+	if plain, _ := cmd.Flags().GetBool("plain"); plain {
+		ui.ConfigureLogger(ui.NewTheme(true))
+	}
 	if v, _ := cmd.Flags().GetBool("verbose"); v {
 		log.SetLevel(log.DebugLevel)
 	}
@@ -167,6 +174,9 @@ func initializeConfig(cmd *cobra.Command) error {
 	// Bind Cobra flags to Viper
 	if err := viper.BindPFlags(cmd.Flags()); err != nil {
 		return fmt.Errorf("bind flags: %w", err)
+	}
+	if viper.GetBool("plain") { // may also be set in weblinter.json
+		ui.ConfigureLogger(ui.NewTheme(true))
 	}
 
 	if b, err := json.MarshalIndent(viper.AllSettings(), "", "  "); err == nil {

@@ -22,7 +22,7 @@ var result = lint.Result{
 
 func format(t *testing.T, name string) string {
 	t.Helper()
-	f, err := report.New(name)
+	f, err := report.New(name, report.Options{Plain: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func format(t *testing.T, name string) string {
 
 func TestStylish(t *testing.T) {
 	out := format(t, "stylish")
-	for _, want := range []string{"(site)", "blog/index.html", "seo/canonical", "2 problems (1 errors, 1 warnings)"} {
+	for _, want := range []string{"(site)", "blog/index.html", "1 enabled rule is not implemented yet and skipped: seo/canonical", "2 pages checked, 2 problems (1 error, 1 warning)"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
 		}
@@ -70,7 +70,32 @@ func TestGitHub(t *testing.T) {
 }
 
 func TestUnknownFormat(t *testing.T) {
-	if _, err := report.New("xml"); err == nil {
+	if _, err := report.New("xml", report.Options{}); err == nil {
 		t.Fatal("want error")
+	}
+}
+
+// TestStylishStyled checks that the styled output adds symbols but drops
+// colors when the writer is not a terminal.
+func TestStylishStyled(t *testing.T) {
+	var buf bytes.Buffer
+	if err := (report.Stylish{}).Format(&buf, result); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if strings.Contains(out, "\x1b[") {
+		t.Errorf("non-terminal output has escape codes:\n%q", out)
+	}
+	for _, want := range []string{"✖ error", "▲ warn", "✖ 2 pages checked"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestStylishPlainHasNoSymbols(t *testing.T) {
+	out := format(t, "stylish")
+	if strings.ContainsAny(out, "✖▲✔○") {
+		t.Errorf("plain output has symbols:\n%s", out)
 	}
 }

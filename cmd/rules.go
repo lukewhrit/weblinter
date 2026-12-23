@@ -2,11 +2,14 @@ package cmd
 
 import (
 	"fmt"
-	"text/tabwriter"
+	"strings"
 
+	"charm.land/lipgloss/v2"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 
 	"github.com/lukewhrit/weblinter/internal/lint"
+	"github.com/lukewhrit/weblinter/internal/ui"
 )
 
 var rulesCmd = &cobra.Command{
@@ -18,9 +21,11 @@ var rulesCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, _ []string) error {
 		category, _ := cmd.Flags().GetString("category")
 		todo, _ := cmd.Flags().GetBool("todo")
+		plain := viper.GetBool("plain")
+		t := ui.NewTheme(plain)
+		w := t.Writer(cmd.OutOrStdout())
 
-		w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, "RULE\tSCOPE\tRECOMMENDED\tSTATUS\tDESCRIPTION")
+		rows := [][]string{{"RULE", "SCOPE", "RECOMMENDED", "STATUS", "DESCRIPTION"}}
 		var total, done int
 		for _, r := range lint.All() {
 			m := r.Meta()
@@ -34,14 +39,47 @@ var rulesCmd = &cobra.Command{
 					continue
 				}
 			}
-			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", m.ID, scope(r), m.DefaultSeverity, status(m), m.Description)
+			rows = append(rows, []string{m.ID, scope(r), m.DefaultSeverity.String(), status(m), m.Description})
 		}
-		if err := w.Flush(); err != nil {
-			return err
+
+		widths := make([]int, len(rows[0]))
+		for _, row := range rows {
+			for i, cell := range row {
+				widths[i] = max(widths[i], len(cell))
+			}
 		}
-		fmt.Fprintf(cmd.OutOrStdout(), "\n%d of %d rules implemented\n", done, total)
+		for n, row := range rows {
+			cells := make([]string, len(row))
+			for i, cell := range row {
+				if i < len(row)-1 {
+					cell = ui.Pad(cell, widths[i])
+				}
+				cells[i] = t.Render(cellStyle(t, n == 0, i, row[i]), cell)
+			}
+			fmt.Fprintln(w, strings.TrimRight(strings.Join(cells, "  "), " "))
+		}
+
+		summary := fmt.Sprintf("%d of %d rules implemented", done, total)
+		fmt.Fprintf(w, "\n%s\n", t.Render(t.Bold, summary))
 		return nil
 	},
+}
+
+// cellStyle picks the style for a cell of the rules table.
+func cellStyle(t ui.Theme, header bool, col int, value string) lipgloss.Style {
+	switch {
+	case header:
+		return t.Bold
+	case col == 0:
+		return lipgloss.NewStyle()
+	case col == 2 && value == lint.SeverityError.String():
+		return t.Error
+	case col == 2 && value == lint.SeverityWarn.String():
+		return t.Warn
+	case col == 3 && value == "ready":
+		return t.OK
+	}
+	return t.Faint
 }
 
 func scope(r lint.Rule) string {
