@@ -31,11 +31,11 @@ type Options struct {
 func New(name string, opts Options) (Formatter, error) {
 	switch name {
 	case "", "stylish":
-		return Stylish{Plain: opts.Plain}, nil
+		return Stylish{Options: opts}, nil
 	case "json":
 		return JSON{}, nil
 	case "github":
-		return GitHub{Plain: opts.Plain}, nil
+		return GitHub{Options: opts}, nil
 	}
 	return nil, fmt.Errorf("unknown format %q (available: %s)", name, strings.Join(Names, ", "))
 }
@@ -44,7 +44,7 @@ func New(name string, opts Options) (Formatter, error) {
 // diagnostics grouped under the file they belong to. Colors are dropped
 // automatically when the output is not a terminal; Plain also drops symbols.
 type Stylish struct {
-	Plain bool
+	Options
 }
 
 func (s Stylish) Format(w io.Writer, res lint.Result) error {
@@ -100,18 +100,17 @@ func (s Stylish) Format(w io.Writer, res lint.Result) error {
 
 	errs, warns := res.ErrorCount(), res.WarningCount()
 	pages := plural(res.PageCount, "page", "pages")
-	switch {
-	case errs+warns == 0:
+	if errs+warns == 0 {
 		fmt.Fprintln(w, t.Render(t.OK.Bold(true), t.Mark(t.OKMark, pages+" checked, no problems found")))
-	default:
-		style, mark := t.Warn, t.WarnMark
-		if errs > 0 {
-			style, mark = t.Error, t.ErrorMark
-		}
-		fmt.Fprintln(w, t.Render(style.Bold(true), t.Mark(mark, fmt.Sprintf("%s checked, %s (%s, %s)",
-			pages, plural(errs+warns, "problem", "problems"),
-			plural(errs, "error", "errors"), plural(warns, "warning", "warnings")))))
+		return nil
 	}
+	style, mark := t.Warn, t.WarnMark
+	if errs > 0 {
+		style, mark = t.Error, t.ErrorMark
+	}
+	fmt.Fprintln(w, t.Render(style.Bold(true), t.Mark(mark, fmt.Sprintf("%s checked, %s (%s, %s)",
+		pages, plural(errs+warns, "problem", "problems"),
+		plural(errs, "error", "errors"), plural(warns, "warning", "warnings")))))
 	return nil
 }
 
