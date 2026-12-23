@@ -1,7 +1,7 @@
 # weblinter
 
 [![CI](https://github.com/lukewhrit/weblinter/actions/workflows/ci.yml/badge.svg)](https://github.com/lukewhrit/weblinter/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-GPL-blue.svg)](LICENSE)
 
 **weblinter** is an ESLint-style command-line tool that checks a website for performance, accessibility, SEO, best-practice and code-quality problems: Lighthouse-style audits that run as part of your CI.
 
