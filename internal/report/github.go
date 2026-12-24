@@ -13,9 +13,12 @@ import (
 // GitHub emits GitHub Actions workflow commands, which show up as inline
 // annotations on pull requests. File paths are joined with the site root so
 // they are relative to the repository when weblinter runs from its root.
-type GitHub struct{}
+type GitHub struct {
+	// Options are passed on to the summary printed after the annotations.
+	Options
+}
 
-func (GitHub) Format(w io.Writer, res lint.Result) error {
+func (g GitHub) Format(w io.Writer, res lint.Result) error {
 	for _, d := range res.Diagnostics {
 		level := "warning"
 		if d.Severity == lint.SeverityError {
@@ -40,7 +43,7 @@ func (GitHub) Format(w io.Writer, res lint.Result) error {
 			escapeData("rule failed to run: "+res.RuleErrors[id].Error()))
 	}
 	// Also print the human summary so the job log is readable.
-	return Stylish{}.Format(w, lint.Result{
+	return Stylish(g).Format(w, lint.Result{
 		PageCount:      res.PageCount,
 		Diagnostics:    res.Diagnostics,
 		NotImplemented: res.NotImplemented,

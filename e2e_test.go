@@ -158,6 +158,26 @@ func TestBrokenSite(t *testing.T) {
 	}
 }
 
+func TestPlainFlag(t *testing.T) {
+	cfg := `{"rules": {"performance/page-weight": ["error", {"maxBytes": 10}]}}`
+	styled, _ := run(t, cfg)
+	plain, _ := run(t, cfg, "--plain")
+	if !strings.Contains(styled, "✖") {
+		t.Errorf("styled output has no symbols:\n%s", styled)
+	}
+	if strings.ContainsAny(plain, "✖▲✔○") || strings.Contains(plain, "\x1b[") {
+		t.Errorf("--plain output is styled:\n%s", plain)
+	}
+
+	out, err := exec.Command(binary, "rules", "--plain").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), "\x1b[") {
+		t.Errorf("rules --plain output has escape codes")
+	}
+}
+
 func TestRulesCommand(t *testing.T) {
 	out, err := exec.Command(binary, "rules").Output()
 	if err != nil {

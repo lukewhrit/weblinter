@@ -43,6 +43,7 @@ Or set `"root"` in `weblinter.json` and run `weblinter` with no arguments.
 | `--max-warnings <n>` | Fail if there are more than `n` warnings (default: no limit) |
 | `-q, --quiet` | Report errors only |
 | `-v, --verbose` | Debug logging |
+| `--plain` | No colors or symbols. Colors are already off when output is not a terminal or `NO_COLOR` is set |
 
 `weblinter rules` lists every rule with its category, recommended severity and status.
 
