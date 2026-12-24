@@ -3,6 +3,7 @@ package seo
 import (
 	"context"
 
+	"github.com/lukewhrit/weblinter/internal/dom"
 	"github.com/lukewhrit/weblinter/internal/lint"
 )
 
@@ -10,12 +11,8 @@ func init() { lint.Register(metaDescription{}) }
 
 // metaDescription implements seo/meta-description: Pages should have a meta description.
 //
-// What to check: Flag pages with no <meta name=description>, or one whose
-// content is empty after trimming.
-//
-// TODO: implement Check, fill in the test cases and
-// docs/rules/seo/meta-description.md, then set Implemented to true.
-// performance/page_weight.go is a complete example.
+// Flags pages with no <meta name="description">, or one whose content is
+// empty. Redirect stubs (<meta http-equiv="refresh">) are skipped.
 type metaDescription struct{}
 
 func (metaDescription) Meta() lint.Meta {
@@ -26,13 +23,20 @@ func (metaDescription) Meta() lint.Meta {
 		DocsURL:         lint.DocsURL("seo/meta-description"),
 		DefaultSeverity: lint.SeverityWarn,
 		Requires:        lint.RequiresStatic,
-		Implemented:     false,
+		Implemented:     true,
 	}
 }
 
-func (metaDescription) Check(_ context.Context, _ *lint.PageContext) error {
-	// rc.Page.Doc is the parsed HTML (golang.org/x/net/html) and
-	// rc.Page.Assets its resolved stylesheets, scripts and images. Report with
-	// rc.Report(lint.Diagnostic{Message: "...", Location: "..."}).
-	return lint.ErrNotImplemented
+func (metaDescription) Check(_ context.Context, rc *lint.PageContext) error {
+	if dom.IsRedirect(rc.Page.Doc) {
+		return nil
+	}
+	content, ok := dom.Meta(rc.Page.Doc, "description")
+	switch {
+	case !ok:
+		rc.Report(lint.Diagnostic{Message: `page has no <meta name="description">`})
+	case content == "":
+		rc.Report(lint.Diagnostic{Message: "meta description is empty"})
+	}
+	return nil
 }

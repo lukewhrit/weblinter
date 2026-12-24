@@ -2,7 +2,11 @@ package accessibility
 
 import (
 	"context"
+	"strings"
 
+	"golang.org/x/net/html"
+
+	"github.com/lukewhrit/weblinter/internal/dom"
 	"github.com/lukewhrit/weblinter/internal/lint"
 )
 
@@ -10,14 +14,10 @@ func init() { lint.Register(formLabel{}) }
 
 // formLabel implements accessibility/form-label: Form controls must have labels.
 //
-// What to check: Flag <input> (except types hidden, submit, reset, button and
-// image), <select> and <textarea> elements that have none of: a <label for>
-// matching their id, a wrapping <label>, aria-label, aria-labelledby, or
-// title. A placeholder alone does not count as a label.
-//
-// TODO: implement Check, fill in the test cases and
-// docs/rules/accessibility/form-label.md, then set Implemented to true.
-// performance/page_weight.go is a complete example.
+// <input> (except hidden, submit, reset, button and image), <select> and
+// <textarea> need a <label for> matching their id, a wrapping <label>,
+// aria-label, aria-labelledby or title. A placeholder alone does not count.
+// Hidden controls are skipped.
 type formLabel struct{}
 
 func (formLabel) Meta() lint.Meta {
@@ -28,13 +28,57 @@ func (formLabel) Meta() lint.Meta {
 		DocsURL:         lint.DocsURL("accessibility/form-label"),
 		DefaultSeverity: lint.SeverityError,
 		Requires:        lint.RequiresStatic,
-		Implemented:     false,
+		Implemented:     true,
 	}
 }
 
-func (formLabel) Check(_ context.Context, _ *lint.PageContext) error {
-	// rc.Page.Doc is the parsed HTML (golang.org/x/net/html) and
-	// rc.Page.Assets its resolved stylesheets, scripts and images. Report with
-	// rc.Report(lint.Diagnostic{Message: "...", Location: "..."}).
-	return lint.ErrNotImplemented
+// unlabeledInputTypes are input types that are not labeled by a <label>:
+// they have a value or alt text instead, or are not shown.
+var unlabeledInputTypes = map[string]bool{"hidden": true, "submit": true, "reset": true, "button": true, "image": true}
+
+func (formLabel) Check(_ context.Context, rc *lint.PageContext) error {
+	ids := dom.IndexIDs(rc.Page.Doc)
+	labelFor := map[string]bool{}
+	for _, l := range dom.Elements(rc.Page.Doc, "label") {
+		if f := dom.AttrVal(l, "for"); f != "" {
+			labelFor[f] = true
+		}
+	}
+
+	dom.Walk(rc.Page.Doc, func(n *html.Node) bool {
+		if dom.IsHidden(n) {
+			return false
+		}
+		switch {
+		case dom.IsElement(n, "input"):
+			if unlabeledInputTypes[strings.ToLower(dom.AttrVal(n, "type"))] {
+				return true
+			}
+		case dom.IsElement(n, "select", "textarea"):
+		default:
+			return true
+		}
+		if id, ok := dom.Attr(n, "id"); ok && labelFor[id] {
+			return true
+		}
+		if labelAttrs(n, ids) != "" || insideLabel(n) {
+			return true
+		}
+		msg := "form control has no label"
+		if dom.AttrVal(n, "placeholder") != "" {
+			msg += "; a placeholder is not a label"
+		}
+		rc.Report(lint.Diagnostic{Message: msg, Location: dom.Describe(n)})
+		return true
+	})
+	return nil
+}
+
+func insideLabel(n *html.Node) bool {
+	for p := n.Parent; p != nil; p = p.Parent {
+		if dom.IsElement(p, "label") {
+			return true
+		}
+	}
+	return false
 }

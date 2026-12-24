@@ -7,16 +7,25 @@ import (
 )
 
 func TestMixedContent(t *testing.T) {
-	t.Skip("best-practices/mixed-content is not implemented yet; remove this line when it is")
-
 	valid := []string{
-		// HTML that must produce no diagnostics.
+		`<script src="https://cdn.example.com/a.js"></script><link rel="stylesheet" href="/a.css">`,
+		`<a href="http://example.com/">plain HTTP links are navigation, not mixed content</a>`,
+		`<link rel="canonical" href="http://example.com/"><link rel="alternate" href="http://example.com/feed.xml">`,
+		`<img src="//cdn.example.com/a.png" srcset="a.png 1x, https://cdn.example.com/b.png 2x">`,
+		`<form action="/search"></form>`,
+		`<svg><image href="http://example.com/a.png"/></svg>`,
 	}
 	invalid := []struct {
 		html string
-		want int // expected number of diagnostics
+		want int
 	}{
-		// HTML that must produce diagnostics.
+		{`<script src="http://cdn.example.com/a.js"></script>`, 1},
+		{`<link rel="stylesheet" href="HTTP://cdn.example.com/a.css"><link rel="icon" href="http://example.com/favicon.ico">`, 2},
+		{`<img src="a.png" srcset="a.png 1x, http://cdn.example.com/b.png 2x">`, 1},
+		{`<iframe src="http://example.com/embed"></iframe>`, 1},
+		{`<video src="http://example.com/a.mp4" poster="http://example.com/a.jpg"><track src="http://example.com/a.vtt"></video>`, 3},
+		{`<picture><source srcset="http://example.com/a.webp"><img src="a.jpg"></picture>`, 1},
+		{`<form action="http://example.com/subscribe"></form>`, 1},
 	}
 
 	for _, html := range valid {

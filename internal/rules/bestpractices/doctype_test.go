@@ -7,16 +7,17 @@ import (
 )
 
 func TestDoctype(t *testing.T) {
-	t.Skip("best-practices/doctype is not implemented yet; remove this line when it is")
-
 	valid := []string{
-		// HTML that must produce no diagnostics.
+		`<!DOCTYPE html><html></html>`,
+		`<!doctype html><title>x</title>`,
+		`<!-- built by a generator --><!DOCTYPE html><title>x</title>`,
+		`<!DOCTYPE html SYSTEM "about:legacy-compat"><title>x</title>`,
 	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
+	invalid := []string{
+		`<html><title>no doctype</title></html>`,
+		`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd"><title>x</title>`,
+		`<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><title>x</title>`,
+		`<!DOCTYPE svg><title>x</title>`,
 	}
 
 	for _, html := range valid {
@@ -24,9 +25,9 @@ func TestDoctype(t *testing.T) {
 			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
 		}
 	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, doctype{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
+	for _, html := range invalid {
+		if got := linttest.Run(t, doctype{}, linttest.Page(html), nil); len(got) != 1 {
+			t.Errorf("invalid: %q\nwant 1 diagnostic, got %d: %+v", html, len(got), got)
 		}
 	}
 }

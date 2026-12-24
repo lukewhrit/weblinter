@@ -2,7 +2,10 @@ package seo
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
+	"github.com/lukewhrit/weblinter/internal/dom"
 	"github.com/lukewhrit/weblinter/internal/lint"
 )
 
@@ -10,13 +13,10 @@ func init() { lint.Register(duplicateTitles{}) }
 
 // duplicateTitles implements seo/duplicate-titles: Pages should have unique titles.
 //
-// What to check: Group pages by their trimmed <title> text and report every
-// page in a group of two or more, naming the other pages in the message.
-// Pages without a title are left to seo/document-title.
-//
-// TODO: implement CheckSite, fill in the test cases and
-// docs/rules/seo/duplicate-titles.md, then set Implemented to true.
-// performance/page_weight.go is a complete example.
+// Groups pages by their <title> text (whitespace collapsed) and reports every
+// page in a group of two or more, naming the others. Pages without a title
+// are left to seo/document-title. Redirect stubs and pages marked noindex
+// are skipped: they never show up in search results.
 type duplicateTitles struct{}
 
 func (duplicateTitles) Meta() lint.Meta {
@@ -27,13 +27,55 @@ func (duplicateTitles) Meta() lint.Meta {
 		DocsURL:         lint.DocsURL("seo/duplicate-titles"),
 		DefaultSeverity: lint.SeverityWarn,
 		Requires:        lint.RequiresStatic,
-		Implemented:     false,
+		Implemented:     true,
 	}
 }
 
-func (duplicateTitles) CheckSite(_ context.Context, _ *lint.SiteContext) error {
-	// rc.Site.Pages holds every parsed page; read other files (CSS, robots.txt)
-	// with fs.ReadFile(rc.Site.FS, path). Report with
-	// rc.Report(lint.Diagnostic{File: path, Message: "..."}).
-	return lint.ErrNotImplemented
+// maxNamed is how many other pages a message lists before summarizing.
+const maxNamed = 3
+
+func (duplicateTitles) CheckSite(_ context.Context, rc *lint.SiteContext) error {
+	byTitle := map[string][]string{}
+	var order []string
+	for _, p := range rc.Site.Pages {
+		if dom.IsRedirect(p.Doc) || dom.IsNoindex(p.Doc) {
+			continue
+		}
+		title, _ := dom.Title(p.Doc)
+		if title == "" {
+			continue
+		}
+		if byTitle[title] == nil {
+			order = append(order, title)
+		}
+		byTitle[title] = append(byTitle[title], p.Path)
+	}
+
+	for _, title := range order {
+		pages := byTitle[title]
+		if len(pages) < 2 {
+			continue
+		}
+		for _, p := range pages {
+			var others []string
+			for _, o := range pages {
+				if o != p {
+					others = append(others, o)
+				}
+			}
+			rc.Report(lint.Diagnostic{
+				File:     p,
+				Message:  fmt.Sprintf("title is also used by %s", listPages(others)),
+				Location: title,
+			})
+		}
+	}
+	return nil
+}
+
+func listPages(pages []string) string {
+	if len(pages) <= maxNamed {
+		return strings.Join(pages, ", ")
+	}
+	return fmt.Sprintf("%s and %d more pages", strings.Join(pages[:maxNamed], ", "), len(pages)-maxNamed)
 }

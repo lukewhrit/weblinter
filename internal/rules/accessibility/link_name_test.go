@@ -1,32 +1,25 @@
 package accessibility
 
-import (
-	"testing"
-
-	"github.com/lukewhrit/weblinter/internal/lint/linttest"
-)
+import "testing"
 
 func TestLinkName(t *testing.T) {
-	t.Skip("accessibility/link-name is not implemented yet; remove this line when it is")
-
-	valid := []string{
-		// HTML that must produce no diagnostics.
-	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
-	}
-
-	for _, html := range valid {
-		if got := linttest.Run(t, linkName{}, linttest.Page(html), nil); len(got) != 0 {
-			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
-		}
-	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, linkName{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
-		}
-	}
+	runCases(t, linkName{}, []string{
+		`<a href="/">Home</a>`,
+		`<a href="/"><span>Home</span></a>`,
+		`<a href="/"><img src="logo.png" alt="Home"></a>`,
+		`<a href="/" aria-label="Home"><svg></svg></a>`,
+		`<a href="/"><svg><title>Home</title><path d=""/></svg></a>`,
+		`<span id="l">Home</span><a href="/" aria-labelledby="l"></a>`,
+		`<a href="/" title="Home"><i class="icon"></i></a>`,
+		`<a href="/" aria-hidden="true" tabindex="-1"><img src="x.png" alt=""></a>`,
+		`<a name="anchor"></a>`,
+		`<a href="/"><span aria-label="Home" class="icon"></span></a>`,
+	}, []diagCase{
+		{`<a href="/"></a>`, 1},
+		{`<a href="/">   </a>`, 1},
+		{`<a href="/"><img src="logo.png"></a>`, 1},
+		{`<a href="/"><img src="logo.png" alt=""></a>`, 1},
+		{`<a href="/"><span aria-hidden="true">→</span></a>`, 1},
+		{`<a href="/"><svg><path d=""/></svg></a><a href="/x"><i class="fa"></i></a>`, 2},
+	})
 }

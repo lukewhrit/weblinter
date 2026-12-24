@@ -7,26 +7,25 @@ import (
 )
 
 func TestMetaDescription(t *testing.T) {
-	t.Skip("seo/meta-description is not implemented yet; remove this line when it is")
-
 	valid := []string{
-		// HTML that must produce no diagnostics.
+		`<meta name="description" content="A page about things.">`,
+		`<meta name="Description" content="Case-insensitive name.">`,
+		`<meta http-equiv="refresh" content="0; url=/new/">`,
 	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
+	invalid := []string{
+		`<title>No description</title>`,
+		`<meta name="description" content="  ">`,
+		`<meta name="description">`,
+		`<meta property="og:description" content="Open Graph is not the meta description">`,
 	}
-
-	for _, html := range valid {
-		if got := linttest.Run(t, metaDescription{}, linttest.Page(html), nil); len(got) != 0 {
-			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
+	for i, h := range valid {
+		if got := linttest.Run(t, metaDescription{}, linttest.Page(h), nil); len(got) != 0 {
+			t.Errorf("valid[%d] %s: got %+v", i, h, got)
 		}
 	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, metaDescription{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
+	for i, h := range invalid {
+		if got := linttest.Run(t, metaDescription{}, linttest.Page(h), nil); len(got) != 1 {
+			t.Errorf("invalid[%d] %s: want 1 diagnostic, got %+v", i, h, got)
 		}
 	}
 }

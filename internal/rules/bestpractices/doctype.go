@@ -2,7 +2,11 @@ package bestpractices
 
 import (
 	"context"
+	"strings"
 
+	"golang.org/x/net/html"
+
+	"github.com/lukewhrit/weblinter/internal/dom"
 	"github.com/lukewhrit/weblinter/internal/lint"
 )
 
@@ -10,14 +14,10 @@ func init() { lint.Register(doctype{}) }
 
 // doctype implements best-practices/doctype: Pages must start with <!DOCTYPE html>.
 //
-// What to check: Flag pages whose first node (ignoring comments and
-// whitespace) is not a doctype, or whose doctype is not the HTML5 form (name
-// html, no public or system identifier). Anything else puts browsers in
-// quirks mode.
-//
-// TODO: implement Check, fill in the test cases and
-// docs/rules/best-practices/doctype.md, then set Implemented to true.
-// performance/page_weight.go is a complete example.
+// Flags pages whose first node (comments aside) is not a doctype, and
+// doctypes other than the HTML5 form: name html with no public identifier,
+// and no system identifier except "about:legacy-compat". Anything else puts
+// browsers in quirks or limited-quirks mode.
 type doctype struct{}
 
 func (doctype) Meta() lint.Meta {
@@ -28,13 +28,34 @@ func (doctype) Meta() lint.Meta {
 		DocsURL:         lint.DocsURL("best-practices/doctype"),
 		DefaultSeverity: lint.SeverityError,
 		Requires:        lint.RequiresStatic,
-		Implemented:     false,
+		Implemented:     true,
 	}
 }
 
-func (doctype) Check(_ context.Context, _ *lint.PageContext) error {
-	// rc.Page.Doc is the parsed HTML (golang.org/x/net/html) and
-	// rc.Page.Assets its resolved stylesheets, scripts and images. Report with
-	// rc.Report(lint.Diagnostic{Message: "...", Location: "..."}).
-	return lint.ErrNotImplemented
+func (doctype) Check(_ context.Context, rc *lint.PageContext) error {
+	first := rc.Page.Doc.FirstChild
+	for first != nil && first.Type == html.CommentNode {
+		first = first.NextSibling
+	}
+	if first == nil || first.Type != html.DoctypeNode {
+		rc.Report(lint.Diagnostic{Message: "page does not start with <!DOCTYPE html>; browsers render it in quirks mode"})
+		return nil
+	}
+
+	public, hasPublic := dom.Attr(first, "public")
+	system, hasSystem := dom.Attr(first, "system")
+	if !strings.EqualFold(first.Data, "html") || (hasPublic && public != "") ||
+		(hasSystem && system != "" && system != "about:legacy-compat") {
+		rc.Report(lint.Diagnostic{
+			Message:  "doctype is not the HTML5 form <!DOCTYPE html>; legacy doctypes can trigger quirks mode",
+			Location: renderDoctype(first),
+		})
+	}
+	return nil
+}
+
+func renderDoctype(n *html.Node) string {
+	var b strings.Builder
+	html.Render(&b, n) //nolint:errcheck // writing to a strings.Builder cannot fail
+	return b.String()
 }

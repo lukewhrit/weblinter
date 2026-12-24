@@ -1,7 +1,5 @@
 # seo/duplicate-titles
 
-> **Status:** not implemented yet. Remove this line when the rule ships.
-
 Pages should have unique titles.
 
 - **Category:** seo
@@ -10,8 +8,16 @@ Pages should have unique titles.
 
 ## Rule details
 
-<!-- TODO: explain, for users, what this rule flags and why it matters.
-Implementation notes are in the doc comment in internal/rules/seo/duplicate_titles.go. -->
+When several pages share a title, they look identical in search results and
+browser tabs, and search engines may treat them as duplicates. This often
+happens when a layout sets one fixed title, or when paginated lists
+(`/blog/page/2/`) reuse the first page's title.
+
+The rule groups pages by title (whitespace is collapsed before comparing) and
+reports every page in a group of two or more, naming the others. Pages with
+no title are left to [`seo/document-title`](document-title.md). Redirect
+pages and pages marked `noindex` are skipped, since they never appear in
+search results.
 
 ## Options
 
@@ -27,18 +33,19 @@ This rule has no options.
 
 ## Examples
 
-Incorrect:
+Incorrect (in `blog/index.html` and `blog/page/2/index.html`):
 
 ```html
-<!-- TODO -->
+<title>Blog | Example</title>
 ```
 
 Correct:
 
 ```html
-<!-- TODO -->
+<title>Blog | Example</title>
+<title>Blog, page 2 | Example</title>
 ```
 
 ## When not to use it
 
-<!-- TODO -->
+If your site isn't meant to be found through search engines, turn it off.

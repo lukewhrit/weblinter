@@ -1,32 +1,17 @@
 package accessibility
 
-import (
-	"testing"
-
-	"github.com/lukewhrit/weblinter/internal/lint/linttest"
-)
+import "testing"
 
 func TestHTMLLang(t *testing.T) {
-	t.Skip("accessibility/html-lang is not implemented yet; remove this line when it is")
-
-	valid := []string{
-		// HTML that must produce no diagnostics.
-	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
-	}
-
-	for _, html := range valid {
-		if got := linttest.Run(t, htmlLang{}, linttest.Page(html), nil); len(got) != 0 {
-			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
-		}
-	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, htmlLang{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
-		}
-	}
+	runCases(t, htmlLang{}, []string{
+		`<!doctype html><html lang="en"><title>x</title></html>`,
+		`<html lang="en-GB"></html>`,
+		`<html lang="zh-Hant-TW"></html>`,
+		`<html lang="pt-br"></html>`,
+	}, []diagCase{
+		{`<!doctype html><title>x</title>`, 1},
+		{`<html lang=""></html>`, 1},
+		{`<html lang="english"></html>`, 1},
+		{`<html lang="en US"></html>`, 1},
+	})
 }

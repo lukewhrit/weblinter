@@ -30,6 +30,10 @@ weblinter.json + flags
 
 The site's `FS` is an `fs.FS` rooted at the build directory. Rules read other files through it, and tests substitute an `fstest.MapFS` via `site.LoadFS`.
 
+### `internal/dom`
+
+Helpers rules share for reading parsed HTML: attribute lookup (`Attr`, `AttrVal`, `HasToken`), `Walk` (which never enters inert `<template>` content), `Elements`/`First`, `Text`, an approximate `AccessibleName` (aria-labelledby, aria-label, content, title; no CSS), `Title`, `Meta`, `IsRedirect`, `IsNoindex`, and `Describe` for short element snippets in messages. Use these instead of walking nodes by hand.
+
 ### `internal/lint`
 
 - `Rule`, `PageRule`, `SiteRule`: the rule interfaces. Every rule has `Meta()` and exactly one of `Check(ctx, *PageContext)` or `CheckSite(ctx, *SiteContext)`.

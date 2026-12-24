@@ -7,26 +7,24 @@ import (
 )
 
 func TestDocumentTitle(t *testing.T) {
-	t.Skip("seo/document-title is not implemented yet; remove this line when it is")
-
 	valid := []string{
-		// HTML that must produce no diagnostics.
+		`<title>Home</title>`,
+		`<title>Home</title><body><svg><title>Icon</title></svg></body>`,
 	}
-	invalid := []struct {
-		html string
-		want int // expected number of diagnostics
-	}{
-		// HTML that must produce diagnostics.
+	invalid := []string{
+		`<p>no title</p>`,
+		`<title>   </title>`,
+		`<title>A</title><title>B</title>`,
+		`<svg><title>Only an SVG title</title></svg>`,
 	}
-
-	for _, html := range valid {
-		if got := linttest.Run(t, documentTitle{}, linttest.Page(html), nil); len(got) != 0 {
-			t.Errorf("valid: %q\ngot %d diagnostics: %+v", html, len(got), got)
+	for i, h := range valid {
+		if got := linttest.Run(t, documentTitle{}, linttest.Page(h), nil); len(got) != 0 {
+			t.Errorf("valid[%d] %s: got %+v", i, h, got)
 		}
 	}
-	for _, tc := range invalid {
-		if got := linttest.Run(t, documentTitle{}, linttest.Page(tc.html), nil); len(got) != tc.want {
-			t.Errorf("invalid: %q\nwant %d diagnostics, got %d: %+v", tc.html, tc.want, len(got), got)
+	for i, h := range invalid {
+		if got := linttest.Run(t, documentTitle{}, linttest.Page(h), nil); len(got) != 1 {
+			t.Errorf("invalid[%d] %s: want 1 diagnostic, got %+v", i, h, got)
 		}
 	}
 }
